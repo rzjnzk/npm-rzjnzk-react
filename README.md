@@ -1,8 +1,8 @@
 # npm-rzjnzk-react
 
-JavaScript (ESM + JSX) React components, built with pnpm, Turborepo and tsup.
-All source and configuration is JavaScript; `typescript` is installed only
-because tsup requires it internally. There are no TypeScript sources or declarations.
+JavaScript (ESM + JSX) React components in independently published packages,
+managed with pnpm workspaces and built directly with esbuild. There are no
+TypeScript sources or declarations.
 
 ## Develop
 
@@ -18,17 +18,18 @@ pnpm dev
 
 Open the URL Vite prints (normally http://localhost:5173).
 Development resolves the workspace packages directly to source, so changes to
-JSX, SCSS modules, and theme CSS update immediately without a separate build
+JSX, SCSS modules, and theme SCSS update immediately without a separate build
 watcher. Production builds use the actual package outputs instead.
 
 ```sh
-pnpm build       # theme -> button -> playground
+pnpm build       # builds workspace dependencies before their dependents
 pnpm test        # build and verify package output and button behavior
 ```
 
 ## Packages
 
-- `packages/theme`: React-free CSS design tokens, scoped to `.rzjnzk-theme`.
+- `packages/theme`: shared Sass variables and mixins, plus compiled CSS design
+  tokens scoped to `.rzjnzk-theme`.
 - `packages/button`: a native button with SCSS modules, prop/ref forwarding,
   React/ReactDOM peers, and a `workspace:*` dependency on the theme.
 - `apps/playground`: a private Vite + React development app.
@@ -47,14 +48,46 @@ import { Button } from "@rzjnzk/button";
 
 No theme import, provider, or Sass tooling is needed. The theme is internal in
 usage, but published to npm as a transitive dependency, not marked `private`.
-Both packages provide ESM/CJS exports. tsup compiles SCSS modules into CSS and
-the output entry points import that CSS automatically. CSS is marked as a side
+Both packages provide ESM/CJS exports. The shared esbuild script compiles JSX
+and SCSS modules, emits both JavaScript formats and CSS, and keeps package and
+peer dependencies external. Entry points import their CSS automatically. CSS is marked as a side
 effect so production tree shaking keeps it. Use a CSS-capable bundler such as
 Vite; direct Node execution of CSS imports is not supported.
 
 Tokens do not affect `:root`, `body`, or unrelated host elements. Customize
-`--rz-*` variables through a class passed to a component. The button defaults to
+`--rz-*` variables through a class or inline `style` passed to a component;
+inline styles also override the component's ordinary CSS declarations. As with
+normal CSS, class-based overrides depend on specificity and stylesheet order.
+The button defaults to
 `type="button"`; pass `type="submit"` for native form submission.
+
+## Build tooling
+
+pnpm workspaces link local packages and build them in dependency order; Changesets
+versions and publishes them. esbuild bundles each package's source and converts
+JSX, while the Sass plugin handles SCSS modules. `scripts/build-package.js`
+produces ESM and CommonJS entry points and their CSS for packages using that
+script. Packages declare their dependencies and peers in their own manifests.
+
+For component authors, the theme also exports Sass at
+`pkg:@rzjnzk/theme/scss`. Declare the theme as a dependency and enable Sass's
+`NodePackageImporter` in the build tool. For example:
+
+```scss
+@use "pkg:@rzjnzk/theme/scss" as theme;
+
+.control:focus-visible {
+    @include theme.focus-ring;
+}
+```
+
+See the theme package README for Sass variables and runtime customization.
+
+Previously tsup wrapped esbuild and supplied library-build defaults; it was not
+needed for TypeScript here. Rolldown is another general-purpose bundler, and
+tsdown is a library-oriented wrapper around it for JavaScript and TypeScript.
+Using esbuild directly avoids introducing another wrapper or bundler for this
+small JavaScript workspace.
 
 ## Versioning and publishing
 

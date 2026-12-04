@@ -1,0 +1,30 @@
+@use "sass:meta";
+@use "scss/tokens";
+
+:where(.rzjnzk-theme)
+{
+    --rz-color-primary: #{tokens.$color-primary};
+    --rz-color-primary-hover: #{tokens.$color-primary-hover};
+    --rz-color-primary-active: #{tokens.$color-primary-active};
+    --rz-color-on-primary: #{tokens.$color-on-primary};
+    --rz-color-focus: #{tokens.$color-focus};
+    --rz-color-surface: #{tokens.$color-surface};
+    --rz-color-text: #{tokens.$color-text};
+    --rz-color-border: #{tokens.$color-border};
+    --rz-radius-sm: #{tokens.$radius-sm};
+    --rz-radius-md: #{tokens.$radius-md};
+    --rz-radius-lg: #{tokens.$radius-lg};
+    --rz-font-family: #{meta.inspect(tokens.$font-family)};
+    --rz-font-size-sm: #{tokens.$font-size-sm};
+    --rz-font-size-md: #{tokens.$font-size-md};
+    --rz-font-weight-medium: #{tokens.$font-weight-medium};
+    --rz-line-height: #{tokens.$line-height};
+    --rz-space-1: #{tokens.$space-1};
+    --rz-space-2: #{tokens.$space-2};
+    --rz-space-3: #{tokens.$space-3};
+    --rz-space-4: #{tokens.$space-4};
+    --rz-space-6: #{tokens.$space-6};
+    --rz-control-height: #{tokens.$control-height};
+    --rz-duration-fast: #{tokens.$duration-fast};
+    --rz-opacity-disabled: #{tokens.$opacity-disabled};
+}

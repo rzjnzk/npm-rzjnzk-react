@@ -10,12 +10,15 @@
             "import": "./dist/index.js",
             "require": "./dist/index.cjs"
         },
-        "./styles.css": "./dist/index.css"
+        "./styles.css": "./dist/index.css",
+        "./scss": {
+            "sass": "./scss/index.scss"
+        }
     },
-    "files": ["dist"],
+    "files": ["dist", "scss"],
     "sideEffects": ["**/*.css", "./dist/index.js", "./dist/index.cjs"],
     "scripts": {
-        "build": "tsup"
+        "build": "node ../../scripts/build-package.js"
     },
     "publishConfig": {
         "access": "public",

@@ -3,6 +3,7 @@ import { createRequire, registerHooks } from "node:module";
 import { fileURLToPath } from "node:url";
 import { after, test } from "node:test";
 import { build } from "esbuild";
+import { compileString, NodePackageImporter } from "sass";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const require = createRequire(new URL("../packages/button/package.json", import.meta.url));
@@ -22,6 +23,27 @@ const hooks = registerHooks({
 });
 after(() => hooks.deregister());
 
+test("theme Sass exports configurable variables and reusable mixins without emitting CSS", () =>
+{
+    const result = compileString(`
+        @use "pkg:@rzjnzk/theme/scss" as theme with (
+            $color-primary: #123456,
+            $focus-ring-width: 5px
+        );
+        .example {
+            color: theme.$color-primary;
+            @include theme.focus-ring;
+        }
+    `, {
+        importers: [new NodePackageImporter(fileURLToPath(new URL("../packages/button/", import.meta.url)))]
+    });
+
+    assert.match(result.css, /color: #123456/);
+    assert.match(result.css, /outline: 5px solid var\(--rz-color-focus\)/);
+    assert.match(result.css, /outline-offset: 3px/);
+    assert.doesNotMatch(result.css, /rzjnzk-theme/);
+});
+
 for(const format of ["esm", "cjs"])
 {
     test(`${format}: Button forwards native props and merges className`, async () =>
@@ -36,7 +58,8 @@ for(const format of ["esm", "cjs"])
             name: "action",
             value: "save",
             "aria-label": "Save document",
-            "data-example": "native"
+            "data-example": "native",
+            style: { backgroundColor: "seagreen", "--rz-radius-md": "0" }
         }, "Save"));
 
         assert.match(html, /disabled=""/);
@@ -45,6 +68,7 @@ for(const format of ["esm", "cjs"])
         assert.match(html, /value="save"/);
         assert.match(html, /aria-label="Save document"/);
         assert.match(html, /data-example="native"/);
+        assert.match(html, /style="background-color:seagreen;--rz-radius-md:0"/);
         assert.match(html, /class="rzjnzk-theme \S+ consumer-button"/);
         assert.match(html, />Save<\/button>$/);
         assert.match(renderToStaticMarkup(createElement(Button, null, "Default")), /type="button"/);

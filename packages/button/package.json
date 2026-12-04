@@ -15,7 +15,7 @@
     "files": ["dist"],
     "sideEffects": ["**/*.css"],
     "scripts": {
-        "build": "tsup"
+        "build": "node ../../scripts/build-package.js"
     },
     "dependencies": {
         "@rzjnzk/theme": "workspace:*"

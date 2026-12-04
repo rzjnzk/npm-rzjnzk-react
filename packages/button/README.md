@@ -17,7 +17,7 @@ Styles and theme tokens load automatically. Use a bundler with CSS support
 (such as Vite); raw Node.js cannot execute CSS imports.
 Neither Sass nor the theme needs to be installed separately.
 
-All native button props, `children`, `className`, and a DOM `ref` are forwarded.
+All native button props, `children`, `className`, `style`, and a DOM `ref` are forwarded.
 The default `type` is `"button"` to avoid accidental form submissions; use
 `type="submit"` when needed. No provider, global store, or CSS reset is required.
 
@@ -34,3 +34,11 @@ Customize tokens on a class passed to the button:
 ```jsx
 <Button className="save-button">Save</Button>
 ```
+
+Inline styles take precedence over the component's ordinary stylesheet rules:
+
+```jsx
+<Button style={{ backgroundColor: "seagreen", "--rz-radius-md": "0" }}>Save</Button>
+```
+
+Class-based overrides follow normal CSS specificity and stylesheet ordering.
