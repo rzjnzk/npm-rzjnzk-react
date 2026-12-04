@@ -1,0 +1,29 @@
+{
+    "name": "@rzjnzk/theme",
+    "version": "0.1.0",
+    "description": "Internal shared design tokens for @rzjnzk components.",
+    "type": "module",
+    "main": "./dist/index.cjs",
+    "module": "./dist/index.js",
+    "exports": {
+        ".": {
+            "import": "./dist/index.js",
+            "require": "./dist/index.cjs"
+        },
+        "./styles.css": "./dist/index.css"
+    },
+    "files": ["dist"],
+    "sideEffects": ["**/*.css", "./dist/index.js", "./dist/index.cjs"],
+    "scripts": {
+        "build": "tsup"
+    },
+    "publishConfig": {
+        "access": "public",
+        "registry": "https://registry.npmjs.org/"
+    },
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/rzjnzk/npm-rzjnzk-react.git",
+        "directory": "packages/theme"
+    }
+}

@@ -1,0 +1,86 @@
+# npm-rzjnzk-react
+
+JavaScript (ESM + JSX) React components, built with pnpm, Turborepo and tsup.
+All source and configuration is JavaScript; `typescript` is installed only
+because tsup requires it internally. There are no TypeScript sources or declarations.
+
+## Develop
+
+Use the Node LTS version in `.nvmrc` and pnpm 12.26.0:
+
+```sh
+nvm install
+nvm use
+npm install --global pnpm@12.26.0
+pnpm install
+pnpm dev
+```
+
+Open the URL Vite prints (normally http://localhost:5173).
+Development resolves the workspace packages directly to source, so changes to
+JSX, SCSS modules, and theme CSS update immediately without a separate build
+watcher. Production builds use the actual package outputs instead.
+
+```sh
+pnpm build       # theme -> button -> playground
+pnpm test        # build and verify package output and button behavior
+```
+
+## Packages
+
+- `packages/theme`: React-free CSS design tokens, scoped to `.rzjnzk-theme`.
+- `packages/button`: a native button with SCSS modules, prop/ref forwarding,
+  React/ReactDOM peers, and a `workspace:*` dependency on the theme.
+- `apps/playground`: a private Vite + React development app.
+
+Consumers install only the component (plus their application's React peers):
+
+```sh
+pnpm add @rzjnzk/button react react-dom
+```
+
+```jsx
+import { Button } from "@rzjnzk/button";
+
+<Button onClick={() => console.log("Clicked")}>Click me</Button>;
+```
+
+No theme import, provider, or Sass tooling is needed. The theme is internal in
+usage, but published to npm as a transitive dependency, not marked `private`.
+Both packages provide ESM/CJS exports. tsup compiles SCSS modules into CSS and
+the output entry points import that CSS automatically. CSS is marked as a side
+effect so production tree shaking keeps it. Use a CSS-capable bundler such as
+Vite; direct Node execution of CSS imports is not supported.
+
+Tokens do not affect `:root`, `body`, or unrelated host elements. Customize
+`--rz-*` variables through a class passed to a component. The button defaults to
+`type="button"`; pass `type="submit"` for native form submission.
+
+## Versioning and publishing
+
+1. Run `pnpm changeset` after a package change; commit the generated changeset.
+2. Push/merge to `main`. The publish workflow builds and tests the workspace.
+   Changesets opens or updates a version PR with versions and changelogs.
+3. Merge that PR. The next `main` run publishes new package versions and creates
+   a GitHub Release for each published package. pnpm replaces `workspace:*`
+   with the theme's concrete version when packing.
+
+One-time setup:
+
+- Create the GitHub repository `rzjnzk/npm-rzjnzk-react` with `main` as its
+  default branch. Enable **Settings > Actions > General > Allow GitHub Actions
+  to create and approve pull requests**.
+- Publish each package's first version interactively (theme first) with your npm
+  account and 2FA: run `pnpm build`, then `pnpm --filter @rzjnzk/theme publish`
+  and `pnpm --filter @rzjnzk/button publish`. Use npm's official registry.
+  Do this from a clean, committed repository on `main`.
+- In **each** npm package's settings, add a GitHub Actions trusted publisher:
+  owner `rzjnzk`, repository `npm-rzjnzk-react`, workflow `publish.yml`.
+  Allow direct `npm publish`, not just staged publishing.
+- Merge the initial Changesets version PR to exercise OIDC publishing.
+  Configure trusted publishers shortly before this: new npm configurations
+  must complete a first publish within two days.
+
+The workflow uses OIDC, so no long-lived npm token is stored in GitHub.
+Root and playground are private; theme and button are independently versioned
+and published. Publish credentials and remote repository setup are not included.
