@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { Button } from "@rzjnzk/button";
+import { LoginForm } from "@rzjnzk/LoginForm";
 
 export function App()
 {
@@ -30,11 +31,9 @@ export function App()
                 </div>
             </section>
             <section aria-labelledby="forms">
-                <h2 id="forms">Native form behavior</h2>
-                <form onSubmit={handleSubmit}>
-                    <Button type="submit" name="action" value="save">Submit form</Button>
-                    <p role="status">Submitted {submissions} times</p>
-                </form>
+                <LoginForm>
+
+                </LoginForm>
             </section>
         </main>
     );

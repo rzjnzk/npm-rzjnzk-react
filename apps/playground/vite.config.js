@@ -17,6 +17,7 @@ export default defineConfig(({ command }) => ({
         // Develop against source for JSX, SCSS and token HMR; build against dist.
         alias: command === "serve" ? {
             "@rzjnzk/button": fileURLToPath(new URL("../../packages/button/src/index.js", import.meta.url)),
+            "@rzjnzk/LoginForm": fileURLToPath(new URL("../../packages/LoginForm/src/index.js", import.meta.url)),
             "@rzjnzk/theme/styles.css": fileURLToPath(new URL("../../packages/theme/styles.scss", import.meta.url))
         } : {}
     }

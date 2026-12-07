@@ -1,0 +1,68 @@
+@use "styles/utils" as u;
+@use "styles/global" as g;
+
+.containerPage
+{
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+
+    // Use 100% instead of 100vw, which includes the scrollbar gutter width and overshoots the visible viewport.
+    width: 100%;
+
+    background-color: g.$color-bg;
+
+    .containerForm
+    {
+        display: flex;
+        flex-direction: column;
+        margin: auto;
+
+        .pageHeading
+        {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: g.$spacer-2 * 2;
+            padding: g.$spacer-1;
+            font-weight: 500;
+        }
+
+        .form
+        {
+            display: flex;
+            flex-direction: column;
+            @include g.styles--box-shadow;
+            @include g.styles--border-radius-1;
+            padding: g.$spacer-1 g.$spacer-2 g.$spacer-2 g.$spacer-2;
+
+            label
+            {
+                margin: g.$spacer-1 g.$spacer-1 g.$spacer-1 0;
+                padding: g.$spacer-1;
+                font-weight: 500;
+                font-size: 20.8rem;
+            }
+
+            input
+            {
+                margin: g.$spacer-1;
+                padding: g.$spacer-2;
+                background-color: g.$color-bg;
+                outline: none;
+                font-size: 20.8rem;
+
+                @include g.styles--border-input;
+                @include g.styles--border-radius-1;
+
+            }
+
+            button
+            {
+                margin: g.$spacer-2 g.$spacer-1 g.$spacer-1 g.$spacer-1;
+                padding: g.$spacer-1;
+                @include g.styles--button-text;
+            }
+        }
+    }
+}
