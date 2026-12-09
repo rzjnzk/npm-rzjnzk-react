@@ -2,6 +2,6 @@
 
 @mixin focus-ring
 {
-    outline: tokens.$focus-ring-width solid var(--rz-color-focus);
+    outline: tokens.$focus-ring-width solid tokens.$color-focus;
     outline-offset: tokens.$focus-ring-offset;
 }

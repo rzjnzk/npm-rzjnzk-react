@@ -1,7 +1,7 @@
 {
-    "name": "@rzjnzk/LoginForm",
-    "version": "0.1.0",
-    "description": "",
+    "name": "@rzjnzk/delete-me3",
+    "version": "0.0.0",
+    "description": "An encapsulated React DeleteMe3 with shared @rzjnzk design tokens.",
     "type": "module",
     "main": "./dist/index.cjs",
     "module": "./dist/index.js",
@@ -15,16 +15,14 @@
     "files": ["dist"],
     "sideEffects": ["**/*.css"],
     "scripts": {
-        "build": "node ../../scripts/build-package.js"
-    },
-    "dependencies": {
-        "@rzjnzk/theme": "workspace:*"
+        "build": "node ../../scripts/build-package.mjs"
     },
     "peerDependencies": {
         "react": "^18.2.0 || ^19.0.0",
         "react-dom": "^18.2.0 || ^19.0.0"
     },
     "devDependencies": {
+        "@rzjnzk/theme": "workspace:*",
         "react": "19.3.1",
         "react-dom": "19.3.1"
     },
@@ -35,6 +33,6 @@
     "repository": {
         "type": "git",
         "url": "https://github.com/rzjnzk/npm-rzjnzk-react.git",
-        "directory": "packages/LoginForm"
+        "directory": "packages/delete-me3"
     }
 }

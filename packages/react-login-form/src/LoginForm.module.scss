@@ -1,0 +1,60 @@
+@use "pkg:@rzjnzk/theme/scss" as theme;
+
+:where(.loginForm)
+{
+    display: grid;
+    gap: theme.$space-4;
+    width: min(100%, 24rem);
+    padding: theme.$space-6;
+    border: 1px solid theme.$color-border;
+    border-radius: theme.$radius-lg;
+    background: theme.$color-surface;
+    color: theme.$color-text;
+}
+
+:where(.title)
+{
+    margin: 0;
+}
+
+:where(.label)
+{
+    display: grid;
+    gap: 0.4rem;
+}
+
+:where(.input)
+{
+    padding: 0.65rem 0.75rem;
+    border: 1px solid theme.$color-border;
+    border-radius: theme.$radius-md;
+    background: theme.$color-surface;
+    color: inherit;
+}
+
+:where(.input:focus-visible)
+{
+    @include theme.focus-ring;
+}
+
+:where(.error)
+{
+    margin: 0;
+    color: #b91c1c;
+}
+
+:where(.submit)
+{
+    padding: 0.7rem theme.$space-4;
+    border: 0;
+    border-radius: theme.$radius-md;
+    background: theme.$color-primary;
+    color: theme.$color-on-primary;
+    cursor: pointer;
+}
+
+:where(.submit:disabled)
+{
+    cursor: not-allowed;
+    opacity: 0.65;
+}

@@ -18,7 +18,7 @@
     "files": ["dist", "scss"],
     "sideEffects": ["**/*.css", "./dist/index.js", "./dist/index.cjs"],
     "scripts": {
-        "build": "node ../../scripts/build-package.js"
+        "build": "node ../../scripts/build-package.mjs"
     },
     "publishConfig": {
         "access": "public",

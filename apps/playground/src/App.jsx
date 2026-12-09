@@ -1,40 +1,43 @@
-import { useRef, useState } from "react";
-import { Button } from "@rzjnzk/button";
-import { LoginForm } from "@rzjnzk/LoginForm";
+import { components } from "virtual:rzjnzk/component-catalog";
+
+const route = window.location.pathname.replace(/\/+$/, "") || "/";
+const selectedComponent = components.find((component) => `/${component.directory}` === route);
 
 export function App()
 {
-    const [count, setCount] = useState(0);
-    const [submissions, setSubmissions] = useState(0);
-    const buttonRef = useRef(null);
-
-    function handleSubmit(event)
+    if(route === "/")
     {
-        event.preventDefault();
-        setSubmissions((value) => value + 1);
+        return (
+            <div className="playground-index">
+                <main>
+                    <p className="eyebrow">@rzjnzk / React components</p>
+                    <h1>Components</h1>
+                    <p>Select a component to view it.</p>
+                    <ul className="component-list">
+                        {components.map(({ directory, name }) => (
+                            <li key={name}>
+                                <a href={`/${directory}`}>{directory}</a>
+                            </li>
+                        ))}
+                    </ul>
+                </main>
+            </div>
+        );
     }
 
-    return (
-        <main>
-            <p className="eyebrow">@rzjnzk / React components</p>
-            <h1>Button playground</h1>
-            <p>Edit the component, SCSS module, or theme tokens to see live updates.</p>
-            <section aria-labelledby="examples">
-                <h2 id="examples">Examples</h2>
-                <div className="examples">
-                    <Button ref={buttonRef} onClick={() => setCount((value) => value + 1)}>
-                        Clicked {count} times
-                    </Button>
-                    <Button disabled>Disabled</Button>
-                    <Button className="custom-button">Custom theme</Button>
-                    <Button onClick={() => buttonRef.current.focus()}>Focus first button</Button>
-                </div>
-            </section>
-            <section aria-labelledby="forms">
-                <LoginForm>
+    if(!selectedComponent)
+    {
+        return (
+            <div className="playground-index">
+                <main>
+                    <p className="eyebrow">@rzjnzk / React components</p>
+                    <h1>Component not found</h1>
+                    <a href="/">Browse all components</a>
+                </main>
+            </div>
+        );
+    }
 
-                </LoginForm>
-            </section>
-        </main>
-    );
+    const { Component } = selectedComponent;
+    return <Component />;
 }

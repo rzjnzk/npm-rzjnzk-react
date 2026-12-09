@@ -1,0 +1,16 @@
+@use "pkg:@rzjnzk/theme/scss" as theme;
+
+:where(.root)
+{
+    box-sizing: border-box;
+    margin: 0;
+    color: theme.$color-text;
+    font-family: theme.$font-family;
+    font-size: theme.$font-size-md;
+    line-height: theme.$line-height;
+}
+
+:where(.root:focus-visible)
+{
+    @include theme.focus-ring;
+}

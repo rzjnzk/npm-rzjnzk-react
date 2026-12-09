@@ -8,7 +8,7 @@ export const Button = forwardRef(function Button({ className, type = "button", .
             {...props}
             ref={ref}
             type={type}
-            className={["rzjnzk-theme", styles.button, className].filter(Boolean).join(" ")}
+            className={[styles.button, className].filter(Boolean).join(" ")}
         />
     );
 });

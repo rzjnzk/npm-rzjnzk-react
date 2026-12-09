@@ -1,0 +1,54 @@
+@use "pkg:@rzjnzk/theme/scss" as theme;
+
+:where(.button)
+{
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: theme.$space-2;
+    min-height: theme.$control-height;
+    margin: 0;
+    padding: theme.$space-2 theme.$space-4;
+    border: 1px solid transparent;
+    border-radius: theme.$radius-md;
+    background: theme.$color-primary;
+    color: theme.$color-on-primary;
+    font-family: theme.$font-family;
+    font-size: theme.$font-size-md;
+    font-weight: theme.$font-weight-medium;
+    line-height: theme.$line-height;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color theme.$duration-fast ease;
+}
+
+:where(.button:hover:not(:disabled))
+{
+    background: theme.$color-primary-hover;
+}
+
+:where(.button:active:not(:disabled))
+{
+    background: theme.$color-primary-active;
+}
+
+:where(.button:focus-visible)
+{
+    @include theme.focus-ring;
+}
+
+:where(.button:disabled)
+{
+    cursor: not-allowed;
+    opacity: theme.$opacity-disabled;
+}
+
+@media (prefers-reduced-motion: reduce)
+{
+    :where(.button)
+    {
+        transition: none;
+    }
+}

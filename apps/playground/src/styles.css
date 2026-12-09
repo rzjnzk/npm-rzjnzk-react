@@ -1,19 +1,21 @@
-:root
-{
-    color-scheme: dark;
-}
-
 body
 {
     margin: 0;
+}
+
+.playground-index
+{
+    color-scheme: dark;
+    min-height: 100vh;
     background: #0f172a;
     color: #e2e8f0;
     font-family: system-ui, sans-serif;
     line-height: 1.5;
 }
 
-main
+.playground-index main
 {
+    box-sizing: border-box;
     max-width: 60rem;
     margin: 0 auto;
     padding: 3rem 1.5rem;
@@ -25,29 +27,29 @@ main
     font-weight: 600;
 }
 
-section
+.component-list
 {
-    margin-top: 2rem;
-    padding: 1.5rem;
+    display: grid;
+    gap: 0.75rem;
+    margin: 2rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.component-list a
+{
+    display: block;
+    padding: 1rem 1.25rem;
     border: 1px solid #475569;
     border-radius: 0.75rem;
     background: #1e293b;
+    color: inherit;
+    text-decoration: none;
 }
 
-.examples
+.component-list a:hover,
+.component-list a:focus-visible
 {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem;
-}
-
-.custom-button
-{
-    --rz-color-primary: #134e4a;
-    --rz-color-primary-hover: #065f46;
-    --rz-color-primary-active: #064e3b;
-    --rz-color-on-primary: #d1fae5;
-    --rz-color-focus: #5eead4;
-    --rz-radius-md: 999px;
-    border-color: #34d399;
+    border-color: #a5b4fc;
+    color: #c7d2fe;
 }

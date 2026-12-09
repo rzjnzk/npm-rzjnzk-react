@@ -1,77 +1,199 @@
 # npm-rzjnzk-react
 
-JavaScript (ESM + JSX) React components in independently published packages,
-managed with pnpm workspaces and built directly with esbuild. There are no
-TypeScript sources or declarations.
+JavaScript React components in independently published npm
+packages, managed with pnpm workspaces and built directly with esbuild.
+Standalone Node tooling uses `.mjs`; package ESM uses `.js` under
+`type: "module"`, and JSX source uses `.jsx`.
 
 ## Develop
 
-Use the Node LTS version in `.nvmrc` and pnpm 12.26.0:
+With NVM installed, run the setup script from the repository root:
 
 ```sh
-nvm install
-nvm use
-npm install --global pnpm@12.26.0
-pnpm install
-pnpm dev
+npm run setup
 ```
 
-Open the URL Vite prints (normally http://localhost:5173).
-Development resolves the workspace packages directly to source, so changes to
-JSX, SCSS modules, and theme SCSS update immediately without a separate build
-watcher. Production builds use the actual package outputs instead.
+The script installs and activates the Node version in `.nvmrc` and installs
+workspace dependencies with the pinned pnpm version. pnpm does not need to be
+installed globally. Start the playground with:
 
 ```sh
-pnpm build       # builds workspace dependencies before their dependents
-pnpm test        # build and verify package output and button behavior
+npm run dev
 ```
 
-## Packages
+The playground root lists every component package. Select a component to open
+`/<package-directory>` (for example, `/react-login-form`). That page is only
+the component, with no playground frame around it. Adding or
+removing a valid package directory while Vite is running refreshes the list.
+Package source changes are loaded directly from `packages/` and update live.
 
-- `packages/theme`: shared Sass variables and mixins, plus compiled CSS design
-  tokens scoped to `.rzjnzk-theme`.
-- `packages/button`: a native button with SCSS modules, prop/ref forwarding,
-  React/ReactDOM peers, and a `workspace:*` dependency on the theme.
-- `apps/playground`: a private Vite + React development app.
-
-Consumers install only the component (plus their application's React peers):
+### Build workspace packages in dependency order
 
 ```sh
-pnpm add @rzjnzk/button react react-dom
+pnpm build
+```
+
+### Build packages and verify their outputs and component behavior
+
+```sh
+pnpm test
+```
+
+## Versioning and publishing
+
+Each package version is the `version` field in that package's `package.json`.
+Leave that field unchanged. A changeset file records the semver increment, and
+the publish workflow applies it.
+
+After changing a package, run:
+
+```sh
+pnpm changeset
+```
+
+Select the changed package or packages, choose a bump, and enter a short
+summary. The command writes a file under `.changeset/`:
+
+```md
+---
+"@rzjnzk/react-button": patch
+---
+
+Fix button focus styling.
+```
+
+The bump is applied to the version already in `package.json`. From `0.1.0`:
+
+- `patch` is a backward-compatible bug fix and becomes `0.1.1`.
+- `minor` is a backward-compatible feature and becomes `0.2.0`.
+- `major` is a breaking API or behavior change and becomes `1.0.0`.
+
+When several changeset files name the same package, the highest bump is used:
+`major`, then `minor`, then `patch`.
+
+Commit the component change together with the changeset, then push that commit
+to `main` or `master`:
+
+```sh
+git add packages/react-button .changeset
+git commit -m "Fix button focus styling"
+git push origin main
+```
+
+A push to any other branch does not publish. The publish workflow runs on
+`main` and `master`. It installs dependencies, runs `pnpm test`, and opens or
+updates a pull request titled "Version Packages" against the branch that was
+pushed. Package lists are not hardcoded in the workflow. That pull request
+runs `pnpm version-packages`, which writes the new version into `package.json`,
+updates the changelog, refreshes the lockfile, and removes the changeset file.
+
+Review the version numbers and changelog on that pull request. Merging it
+pushes to the same branch and runs the workflow again. With no changeset files
+left, the workflow runs `pnpm release`: it builds the workspace and runs
+`changeset publish`. npm receives each public package whose `package.json`
+version is not already in the registry, and GitHub receives a release for each
+published package.
+
+A package whose current version is already on npm stays unpublished when the
+push contains no changeset for it. Editing its source and pushing to `main`
+or `master` does not release that edit. The next changeset for that package
+releases the source on the branch when the version pull request is merged.
+
+Leave `pnpm version-packages` and `pnpm release` to the workflow. Running them
+locally applies the bump, or publishes from your machine, ahead of that pull
+request.
+
+For the first publish of a new npm package, publish that package once from a
+trusted local session and configure its GitHub Actions trusted publisher in
+npm for this repository and the workflow file `publish.yml`. These are one-time
+npm-side steps. Later version releases use GitHub OIDC and need no long-lived
+npm token.
+
+## Adding a component
+
+Create one with the package directory name in kebab-case:
+
+```sh
+npm run new react-alert-dialog
+```
+
+`npm run new` asks for the name when you leave it off. The name you pass is
+the directory and the npm name, so this creates `packages/react-alert-dialog`
+(`@rzjnzk/react-alert-dialog`) and an `AlertDialog` component. Include
+`react-` in the name when the package should use that namespace. A name such
+as `alert-dialog` creates `@rzjnzk/alert-dialog` instead. The script copies
+the boilerplate with that name filled in and runs the workspace install. A
+new package starts at `0.0.0`, so a minor changeset publishes `0.1.0`.
+
+Each component is a workspace package under `packages/`. The directory is
+lowercase kebab-case and the npm name matches it. For example:
+
+```text
+packages/react-alert-dialog/
+    package.json             # name: @rzjnzk/react-alert-dialog
+    src/
+        index.js             # default export used by the playground
+        AlertDialog.jsx
+        AlertDialog.module.scss
+```
+
+The package manifest must include a `build` script using
+`node ../../scripts/build-package.mjs`, plus the package's dependencies and
+React peer dependencies. Export the component as the default from
+`src/index.js` (and named exports for consumers, if desired). The workspace
+build, Vite source resolution, playground route, and Changesets all discover
+packages from their directories and manifests; no component list needs
+updating elsewhere. The package directory alone is not enough: npm needs a
+manifest/version, and the playground needs a component entry point.
+
+Package names must match their directories. Put `react-` in the directory
+name when that package should use the React namespace:
+`packages/react-alert-dialog` is `@rzjnzk/react-alert-dialog`, and its
+playground route is `/react-alert-dialog`. A directory without that prefix,
+such as `packages/alert-dialog`, is `@rzjnzk/alert-dialog`. The `theme`
+package stays `@rzjnzk/theme` because it is shared tokens, not a component. Vite
+refreshes its component catalog when a package directory, manifest, or entry
+point is added or removed. `npm run new` installs for you. Run `pnpm install`
+after you add or remove a package by hand, or after you change package
+dependencies, so the workspace lockfile stays current.
+Removing a directory removes it from the workspace and playground; npm
+packages already published remain on npm and must be deprecated or unpublished
+separately.
+
+The `theme` package supplies shared Sass variables and mixins. It has no
+default React component export, so it is not listed as a playground component.
+A component build uses it through Sass and writes the resulting values into
+that component's CSS. Declare it as a `devDependency` of a component that
+uses those Sass files.
+
+Consumers install only the component and their application's React peers:
+
+```sh
+pnpm add @rzjnzk/react-button react react-dom
 ```
 
 ```jsx
-import { Button } from "@rzjnzk/button";
+import { Button } from "@rzjnzk/react-button";
 
 <Button onClick={() => console.log("Clicked")}>Click me</Button>;
 ```
 
-No theme import, provider, or Sass tooling is needed. The theme is internal in
-usage, but published to npm as a transitive dependency, not marked `private`.
-Both packages provide ESM/CJS exports. The shared esbuild script compiles JSX
-and SCSS modules, emits both JavaScript formats and CSS, and keeps package and
-peer dependencies external. Entry points import their CSS automatically. CSS is marked as a side
-effect so production tree shaking keeps it. Use a CSS-capable bundler such as
-Vite; direct Node execution of CSS imports is not supported.
+Packages provide ESM/CJS exports. The shared esbuild script compiles JSX and
+SCSS modules, emits both JavaScript formats and CSS, and keeps package and peer
+dependencies external. Entry points import their CSS automatically. CSS is
+marked as a side effect so production tree shaking keeps it. Use a
+CSS-capable bundler such as Vite; direct Node execution of CSS imports is not
+supported.
 
-Tokens do not affect `:root`, `body`, or unrelated host elements. Customize
-`--rz-*` variables through a class or inline `style` passed to a component;
-inline styles also override the component's ordinary CSS declarations. As with
-normal CSS, class-based overrides depend on specificity and stylesheet order.
-The button defaults to
-`type="button"`; pass `type="submit"` for native form submission.
+Component styles are scoped to the component. The published CSS contains
+ordinary declarations, such as `background: #4f46e5`. Pass `className` from
+the application component that renders it, and import the override CSS there.
+One class beats the component rules. `style` beats both. An override does not
+delete the component rule from the bundle. The browser resolves the two rules.
 
-## Build tooling
-
-pnpm workspaces link local packages and build them in dependency order; Changesets
-versions and publishes them. esbuild bundles each package's source and converts
-JSX, while the Sass plugin handles SCSS modules. `scripts/build-package.js`
-produces ESM and CommonJS entry points and their CSS for packages using that
-script. Packages declare their dependencies and peers in their own manifests.
-
-For component authors, the theme also exports Sass at
-`pkg:@rzjnzk/theme/scss`. Declare the theme as a dependency and enable Sass's
-`NodePackageImporter` in the build tool. For example:
+For component Sass, the theme exports `pkg:@rzjnzk/theme/scss`. Declare the
+theme as a devDependency and enable Sass's `NodePackageImporter` in the build
+tool:
 
 ```scss
 @use "pkg:@rzjnzk/theme/scss" as theme;
@@ -81,39 +203,4 @@ For component authors, the theme also exports Sass at
 }
 ```
 
-See the theme package README for Sass variables and runtime customization.
-
-Previously tsup wrapped esbuild and supplied library-build defaults; it was not
-needed for TypeScript here. Rolldown is another general-purpose bundler, and
-tsdown is a library-oriented wrapper around it for JavaScript and TypeScript.
-Using esbuild directly avoids introducing another wrapper or bundler for this
-small JavaScript workspace.
-
-## Versioning and publishing
-
-1. Run `pnpm changeset` after a package change; commit the generated changeset.
-2. Push/merge to `main`. The publish workflow builds and tests the workspace.
-   Changesets opens or updates a version PR with versions and changelogs.
-3. Merge that PR. The next `main` run publishes new package versions and creates
-   a GitHub Release for each published package. pnpm replaces `workspace:*`
-   with the theme's concrete version when packing.
-
-One-time setup:
-
-- Create the GitHub repository `rzjnzk/npm-rzjnzk-react` with `main` as its
-  default branch. Enable **Settings > Actions > General > Allow GitHub Actions
-  to create and approve pull requests**.
-- Publish each package's first version interactively (theme first) with your npm
-  account and 2FA: run `pnpm build`, then `pnpm --filter @rzjnzk/theme publish`
-  and `pnpm --filter @rzjnzk/button publish`. Use npm's official registry.
-  Do this from a clean, committed repository on `main`.
-- In **each** npm package's settings, add a GitHub Actions trusted publisher:
-  owner `rzjnzk`, repository `npm-rzjnzk-react`, workflow `publish.yml`.
-  Allow direct `npm publish`, not just staged publishing.
-- Merge the initial Changesets version PR to exercise OIDC publishing.
-  Configure trusted publishers shortly before this: new npm configurations
-  must complete a first publish within two days.
-
-The workflow uses OIDC, so no long-lived npm token is stored in GitHub.
-Root and playground are private; theme and button are independently versioned
-and published. Publish credentials and remote repository setup are not included.
+See the theme package README for the Sass variables.

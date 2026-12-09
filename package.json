@@ -7,9 +7,11 @@
         "node": ">=24"
     },
     "scripts": {
-        "dev": "pnpm --filter @rzjnzk/playground dev",
-        "build": "pnpm -r --if-present run build",
-        "test": "pnpm build && node --test tests/*.test.js",
+        "setup": "sh scripts/setup.sh",
+        "dev": "sh scripts/dev.sh",
+        "build": "sh scripts/build.sh",
+        "test": "sh scripts/test.sh",
+        "new": "sh scripts/new.sh",
         "changeset": "changeset",
         "version-packages": "changeset version && pnpm install --lockfile-only",
         "release": "pnpm build && changeset publish"
